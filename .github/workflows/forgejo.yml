@@ -109,6 +109,7 @@ jobs:
         run: |
           wget https://raw.githubusercontent.com/TecharoHQ/anubis/refs/heads/main/data/botPolicies.yaml
           yq -i '.bots = [{"name": "Static assets", "path_regex": "^/assets/.*$", "action": "ALLOW"}] + .bots' botPolicies.yaml
+          yq -i '(.thresholds[] | select(.challenge.difficulty > 4) | .challenge.difficulty) = 4' botPolicies.yaml
 
       - name: Deploy application
         uses: noi-techpark/github-actions/docker-deploy@v2
@@ -213,6 +214,7 @@ jobs:
         run: |
           wget https://raw.githubusercontent.com/TecharoHQ/anubis/refs/heads/main/data/botPolicies.yaml
           yq -i '.bots = [{"name": "Static assets", "path_regex": "^/assets/.*$", "action": "ALLOW"}] + .bots' botPolicies.yaml
+          yq -i '(.thresholds[] | select(.challenge.difficulty > 4) | .challenge.difficulty) = 4' botPolicies.yaml
 
       - name: Deploy application
         uses: noi-techpark/github-actions/docker-deploy@v2
