@@ -15,7 +15,7 @@ env:
 
 jobs:
   deploy-test:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     if: github.ref == 'refs/heads/main'
     concurrency:
       group: deploy-test
@@ -23,11 +23,13 @@ jobs:
     env:
       USER_UID: 997
       USER_GID: 996
-      SHARED_VOLUME: /mnt/forgejo
+      # Scaleway docker01-test: on the resizable data volume (mounted on /var/lib/docker), not
+      # on the fixed root disk. Data moved from AWS docker02 /mnt/forgejo on 2026-12-11.
+      SHARED_VOLUME: /var/lib/docker/hackathon-forgejo-data
       DOMAIN_ROOT: hackathon.testingmachine.eu
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Create .env file
         uses: noi-techpark/github-actions/env-file@v2
@@ -114,14 +116,14 @@ jobs:
       - name: Deploy application
         uses: noi-techpark/github-actions/docker-deploy@v2
         with:
-          hosts: 'test'
+          hosts: 'scwtest'
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
           docker-username: 'noi-techpark-bot'
           docker-password: ${{ secrets.GH_PERSONAL_ACCESS_TOKEN }}
           project-name: ${{ env.PROJECT_NAME }}
 
   deploy-prod:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     if: github.ref == 'refs/heads/prod'
     concurrency: 
       group: deploy-prod
@@ -132,7 +134,7 @@ jobs:
       SHARED_VOLUME: /mnt/forgejo
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Create .env file
         uses: noi-techpark/github-actions/env-file@v2
